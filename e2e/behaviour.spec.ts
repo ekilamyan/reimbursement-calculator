@@ -64,20 +64,25 @@ test.describe('Calculator behaviour', () => {
   test('changing an input after calculating flags the results as stale', async ({ page }) => {
     await calc.clickButton('preset');
     await calc.calculate();
-    await page.locator('[data-testid="crossingMethod"]').getByText('Method B (proportional)').click();
+    // Payment After OOP 60% → 100%: day 6 becomes $240 + 100% × $60 = $300, then $400/day.
+    await calc.setNumber('afterOopPct', 100);
     await expect(page.locator('[data-testid="stale"]')).toBeVisible();
     await calc.calculate();
     await expect(page.locator('[data-testid="stale"]')).toHaveCount(0);
-    await expect(calc.total()).toHaveText('$2,040.00');
+    await expect(calc.total()).toHaveText('$2,900.00');
   });
 
-  test('the info icon explains both crossing-day methods', async ({ page }) => {
-    await page.locator('[data-testid="method-info"]').hover();
+  test('the info icon explains how the day the OOP is met is paid', async ({ page }) => {
+    await page.locator('[data-testid="oop-met-info"]').hover();
     const tooltip = page.getByRole('tooltip');
     await expect(tooltip).toBeVisible();
-    await expect(tooltip).toContainText('Method A (original)');
-    await expect(tooltip).toContainText('Method B (proportional)');
+    await expect(tooltip).toContainText('The day the OOP is met');
     await expect(tooltip).toContainText('$188');
-    await expect(tooltip).toContainText('$170');
+    await expect(tooltip).not.toContainText('Method B');
+  });
+
+  test('there is no method toggle', async ({ page }) => {
+    await expect(page.getByText('Method B')).toHaveCount(0);
+    await expect(page.locator('[data-testid="crossingMethod"]')).toHaveCount(0);
   });
 });

@@ -139,7 +139,37 @@
 
     <div class="grid two">
       <div class="field">
-        <label for="afterOopPct">Payment After OOP is Met</label>
+        <div class="label-row start">
+          <label for="afterOopPct">Payment After OOP is Met</label>
+          <button
+            type="button"
+            class="info-btn"
+            aria-label="How the day the OOP is met is paid"
+            [pTooltip]="oopMetTip"
+            tooltipPosition="top"
+            tooltipEvent="both"
+            tooltipStyleClass="oop-met-tooltip"
+            data-testid="oop-met-info"
+          >
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+          </button>
+          <ng-template #oopMetTip>
+            <div class="tip">
+              <p>
+                <strong>The day the OOP is met:</strong> if the patient's OOP runs out partway
+                through a day, that day is paid like this:
+              </p>
+              <p class="tip-example">Example: {{ oopMetHelp.example }}</p>
+              <ol>
+                @for (step of oopMetHelp.steps; track $index) {
+                  <li>{{ step }}</li>
+                }
+              </ol>
+              <p class="tip-total">Facility gets {{ oopMetHelp.total }}</p>
+              <p class="tip-note">Every day after that is paid at the "Payment After OOP" %.</p>
+            </div>
+          </ng-template>
+        </div>
         <p-inputnumber
           inputId="afterOopPct"
           formControlName="afterOopPct"
@@ -165,56 +195,6 @@
           data-testid="deductibleIncludedInOop"
         />
       </div>
-    </div>
-
-    <div class="field method">
-      <div class="label-row start">
-        <span id="method-label">Day the OOP is met</span>
-        <button
-          type="button"
-          class="info-btn"
-          aria-label="How the two methods work"
-          [pTooltip]="methodTip"
-          tooltipPosition="top"
-          tooltipEvent="both"
-          tooltipStyleClass="method-tooltip"
-          data-testid="method-info"
-        >
-          <i class="pi pi-info-circle" aria-hidden="true"></i>
-        </button>
-        <ng-template #methodTip>
-          <div class="tip">
-            <p>
-              This only changes <strong>one day</strong>: the day the patient's OOP runs out partway
-              through. Every other day is paid the same.
-            </p>
-            <p class="tip-example">
-              Example: $300 day · 60% insurance / 40% patient · $100 OOP left · 40% after OOP
-            </p>
-            @for (m of [methodHelp.A, methodHelp.B]; track m.title) {
-              <div class="tip-method">
-                <p><strong>{{ m.title }}</strong>: {{ m.idea }}</p>
-                <ol>
-                  @for (step of m.steps; track $index) {
-                    <li>{{ step }}</li>
-                  }
-                </ol>
-                <p class="tip-total">Facility gets {{ m.total }}</p>
-              </div>
-            }
-            <p class="tip-note">If "Payment After OOP" is 100%, both methods give the same answer.</p>
-          </div>
-        </ng-template>
-      </div>
-      <p-selectbutton
-        formControlName="crossingMethod"
-        [options]="methodOptions"
-        optionLabel="label"
-        optionValue="value"
-        [allowEmpty]="false"
-        ariaLabelledBy="method-label"
-        data-testid="crossingMethod"
-      />
     </div>
 
     <!-- Levels of care -->

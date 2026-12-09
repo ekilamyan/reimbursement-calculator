@@ -7,11 +7,11 @@ import { CalculatorInput } from './reimbursement-engine';
  */
 export interface WorkedExample {
   name: string;
-  input: Omit<CalculatorInput, 'crossingMethod'>;
-  /** Expected facility total for Method A (original) and Method B (proportional). */
-  expectedTotal: { A: number; B: number };
-  /** Expected per-day facility payments (Method A), from the hand-written math. */
-  expectedDailyA: number[];
+  input: CalculatorInput;
+  /** Expected facility total. */
+  expectedTotal: number;
+  /** Expected per-day facility payments, from the hand-written math. */
+  expectedDaily: number[];
 }
 
 const base = {
@@ -36,8 +36,8 @@ export const WORKED_EXAMPLES: WorkedExample[] = [
       afterOopPct: 100,
       levelsOfCare: [dtx(300, 10)],
     },
-    expectedTotal: { A: 1500, B: 1500 },
-    expectedDailyA: [0, 0, 0, 0, 0, 300, 300, 300, 300, 300],
+    expectedTotal: 1500,
+    expectedDaily: [0, 0, 0, 0, 0, 300, 300, 300, 300, 300],
   },
   {
     name: 'Example 2 – deductible included in OOP',
@@ -51,8 +51,8 @@ export const WORKED_EXAMPLES: WorkedExample[] = [
       afterOopPct: 100,
       levelsOfCare: [dtx(300, 10)],
     },
-    expectedTotal: { A: 2000, B: 2000 },
-    expectedDailyA: [0, 0, 0, 200, 300, 300, 300, 300, 300, 300],
+    expectedTotal: 2000,
+    expectedDaily: [0, 0, 0, 200, 300, 300, 300, 300, 300, 300],
   },
   {
     name: 'Example 3 – 60/40 co-insurance',
@@ -65,8 +65,8 @@ export const WORKED_EXAMPLES: WorkedExample[] = [
       afterOopPct: 100,
       levelsOfCare: [dtx(300, 10)],
     },
-    expectedTotal: { A: 2000, B: 2000 },
-    expectedDailyA: [0, 60, 180, 180, 180, 200, 300, 300, 300, 300],
+    expectedTotal: 2000,
+    expectedDaily: [0, 60, 180, 180, 180, 200, 300, 300, 300, 300],
   },
   {
     name: 'Example 4 – 40% payment after OOP',
@@ -80,8 +80,8 @@ export const WORKED_EXAMPLES: WorkedExample[] = [
       afterOopPct: 40,
       levelsOfCare: [dtx(300, 10)],
     },
-    expectedTotal: { A: 1268, B: 1250 },
-    expectedDailyA: [0, 60, 180, 180, 180, 188, 120, 120, 120, 120],
+    expectedTotal: 1268,
+    expectedDaily: [0, 60, 180, 180, 180, 188, 120, 120, 120, 120],
   },
   {
     name: 'Example 5 – multiple levels of care',
@@ -94,8 +94,8 @@ export const WORKED_EXAMPLES: WorkedExample[] = [
       afterOopPct: 40,
       levelsOfCare: [dtx(300, 5), rtc(400, 6)],
     },
-    expectedTotal: { A: 1664, B: 1610 },
-    expectedDailyA: [0, 60, 180, 180, 180, 264, 160, 160, 160, 160, 160],
+    expectedTotal: 1664,
+    expectedDaily: [0, 60, 180, 180, 180, 264, 160, 160, 160, 160, 160],
   },
   {
     name: 'Example 6 – unlimited OOP',
@@ -109,8 +109,8 @@ export const WORKED_EXAMPLES: WorkedExample[] = [
       afterOopPct: 40,
       levelsOfCare: [dtx(300, 5), rtc(400, 6)],
     },
-    expectedTotal: { A: 2040, B: 2040 },
-    expectedDailyA: [0, 60, 180, 180, 180, 240, 240, 240, 240, 240, 240],
+    expectedTotal: 2040,
+    expectedDaily: [0, 60, 180, 180, 180, 240, 240, 240, 240, 240, 240],
   },
   {
     name: 'Example 7 – deductible included in OOP, 60% after OOP',
@@ -124,7 +124,7 @@ export const WORKED_EXAMPLES: WorkedExample[] = [
       afterOopPct: 60,
       levelsOfCare: [dtx(300, 5), rtc(400, 6)],
     },
-    expectedTotal: { A: 2076, B: 2040 },
-    expectedDailyA: [0, 60, 180, 180, 180, 276, 240, 240, 240, 240, 240],
+    expectedTotal: 2076,
+    expectedDaily: [0, 60, 180, 180, 180, 276, 240, 240, 240, 240, 240],
   },
 ];

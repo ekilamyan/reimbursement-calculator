@@ -21,7 +21,7 @@ body {
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-.method-tooltip.p-tooltip {
+.oop-met-tooltip.p-tooltip {
   max-width: 30rem;
 
   .tip {
@@ -40,12 +40,6 @@ body {
   .tip-example {
     opacity: 0.85;
     font-style: italic;
-  }
-
-  .tip-method {
-    border-top: 1px solid rgba(255, 255, 255, 0.25);
-    padding-top: 0.5rem;
-    margin-bottom: 0.5rem;
   }
 
   .tip ol {

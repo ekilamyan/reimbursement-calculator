@@ -10,10 +10,12 @@
  *                        provider % goes to the facility, patient % reduces the OOP.
  *  3. Post-OOP phase   – the facility receives "Payment After OOP is Met" % of the rate.
  *
+ * On the day the OOP runs out part-way through, the facility gets its co-insurance % of
+ * the whole remaining rate, plus "Payment After OOP" % of the patient share that exceeds
+ * the OOP still owed (see {@link OOP_MET_DAY_HELP}).
+ *
  * All money is handled in integer cents to avoid floating-point drift.
  */
-
-export type CrossingMethod = 'A' | 'B';
 
 export interface LevelOfCareInput {
   name: string;
@@ -36,8 +38,6 @@ export interface CalculatorInput {
   afterOopPct: number;
   /** Is Deductible Included in OOP? */
   deductibleIncludedInOop: boolean;
-  /** How the day the OOP gets met is paid. See {@link CROSSING_METHOD_HELP}. */
-  crossingMethod: CrossingMethod;
   levelsOfCare: LevelOfCareInput[];
 }
 
@@ -68,39 +68,19 @@ export interface CalculatorResult {
   totalPatientResponsibility: number;
 }
 
-export interface CrossingMethodHelp {
-  title: string;
-  idea: string;
-  steps: string[];
-  total: string;
-}
-
 /**
- * Plain-language help for the crossing-day methods, all using one example:
+ * Plain-language help for how the day the OOP is met gets paid, using one example:
  * $300 day, 60/40 split (insurance/patient), $100 of OOP left, 40% paid after OOP.
  */
-export const CROSSING_METHOD_HELP: Record<CrossingMethod, CrossingMethodHelp> = {
-  A: {
-    title: 'Method A (original)',
-    idea: 'Treat the day as one bill, then fix the patient’s share.',
-    steps: [
-      'Split the whole $300 as usual: insurance $180, patient $120.',
-      'The patient only has $100 left to pay, so $20 of their share is dropped.',
-      'Insurance pays the after-OOP rate on that $20: 40% × $20 = $8.',
-    ],
-    total: '$180 + $8 = $188',
-  },
-  B: {
-    title: 'Method B (proportional)',
-    idea: 'Cut the day into two bills: before and after the OOP is met.',
-    steps: [
-      'Find the part of the day that uses up the patient’s last $100: $250 (40% of $250 = $100).',
-      'Split that $250 as usual: insurance pays 60% = $150.',
-      'The other $50 comes after the OOP is met: 40% × $50 = $20.',
-    ],
-    total: '$150 + $20 = $170',
-  },
-};
+export const OOP_MET_DAY_HELP = {
+  example: '$300 day · 60% insurance / 40% patient · $100 OOP left · 40% after OOP',
+  steps: [
+    'Split the whole $300 as usual: insurance $180, patient $120.',
+    'The patient only has $100 left to pay, so $20 of their share is dropped.',
+    'Insurance pays the after-OOP rate on that $20: 40% × $20 = $8.',
+  ],
+  total: '$180 + $8 = $188',
+} as const;
 
 const toCents = (dollars: number): number => Math.round((Number(dollars) || 0) * 100);
 const toDollars = (cents: number): number => Math.round(cents) / 100;
@@ -162,14 +142,10 @@ export function calculateReimbursement(input: CalculatorInput): CalculatorResult
             payment += pct(remaining, providerPct);
             if (oopLeft === 0) events.push('oop-met');
           } else {
-            // OOP is met part-way through this day.
-            if (input.crossingMethod === 'B') {
-              const rateNeeded = Math.round((oopLeft * 100) / patientPct);
-              payment += pct(rateNeeded, providerPct) + pct(remaining - rateNeeded, afterOopPct);
-            } else {
-              const overshoot = patientShare - oopLeft;
-              payment += pct(remaining, providerPct) + pct(overshoot, afterOopPct);
-            }
+            // OOP is met part-way through this day: the facility gets its co-insurance share
+            // of the whole remainder, plus the after-OOP % of the patient share they no longer owe.
+            const overshoot = patientShare - oopLeft;
+            payment += pct(remaining, providerPct) + pct(overshoot, afterOopPct);
             patient += oopLeft;
             oopLeft = 0;
             events.push('oop-met');

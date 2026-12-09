@@ -14,17 +14,11 @@ import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { MessageModule } from 'primeng/message';
 import { SelectModule } from 'primeng/select';
-import { SelectButtonModule } from 'primeng/selectbutton';
 import { TableModule } from 'primeng/table';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TooltipModule } from 'primeng/tooltip';
 import { LEVEL_OF_CARE_OPTIONS, PRESET_VALUES } from './preset';
-import {
-  CROSSING_METHOD_HELP,
-  CalculatorResult,
-  CrossingMethod,
-  calculateReimbursement,
-} from './reimbursement-engine';
+import { CalculatorResult, OOP_MET_DAY_HELP, calculateReimbursement } from './reimbursement-engine';
 
 type LocGroup = FormGroup<{
   name: FormControl<string | null>;
@@ -48,7 +42,6 @@ const coInsuranceSumValidator = (group: AbstractControl): ValidationErrors | nul
     InputNumberModule,
     MessageModule,
     SelectModule,
-    SelectButtonModule,
     TableModule,
     ToggleSwitchModule,
     TooltipModule,
@@ -65,11 +58,7 @@ export class ReimbursementCalculator {
     { label: 'Yes', value: true },
     { label: 'No', value: false },
   ];
-  protected readonly methodOptions: { label: string; value: CrossingMethod }[] = [
-    { label: 'Method A (original)', value: 'A' },
-    { label: 'Method B (proportional)', value: 'B' },
-  ];
-  protected readonly methodHelp = CROSSING_METHOD_HELP;
+  protected readonly oopMetHelp = OOP_MET_DAY_HELP;
 
   protected readonly form = new FormGroup(
     {
@@ -82,7 +71,6 @@ export class ReimbursementCalculator {
       patientPct: new FormControl<number | null>(null, Validators.required),
       afterOopPct: new FormControl<number | null>(100, Validators.required),
       deductibleIncludedInOop: new FormControl<boolean>(false, { nonNullable: true }),
-      crossingMethod: new FormControl<CrossingMethod>('A', { nonNullable: true }),
       levelsOfCare: new FormArray<LocGroup>([this.createLoc()]),
     },
     { validators: coInsuranceSumValidator },
@@ -146,7 +134,6 @@ export class ReimbursementCalculator {
         patientPct: v.patientPct ?? 0,
         afterOopPct: v.afterOopPct ?? 0,
         deductibleIncludedInOop: v.deductibleIncludedInOop,
-        crossingMethod: v.crossingMethod,
         levelsOfCare: v.levelsOfCare.map((l) => ({
           name: l.name ?? '',
           rate: l.rate ?? 0,
@@ -170,7 +157,6 @@ export class ReimbursementCalculator {
       patientPct: null,
       afterOopPct: 100,
       deductibleIncludedInOop: false,
-      crossingMethod: this.form.controls.crossingMethod.value,
     });
     this.result.set(null);
     this.stale.set(false);

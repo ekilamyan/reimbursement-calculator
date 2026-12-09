@@ -5,31 +5,24 @@ import { CalculatorInput, calculateReimbursement } from './reimbursement-engine'
 describe('calculateReimbursement – worked examples', () => {
   for (const example of WORKED_EXAMPLES) {
     describe(example.name, () => {
-      it('matches the hand-calculated daily payments (Method A)', () => {
-        const result = calculateReimbursement({ ...example.input, crossingMethod: 'A' });
-        expect(result.days.map((d) => d.payment)).toEqual(example.expectedDailyA);
+      it('matches the hand-calculated daily payments', () => {
+        const result = calculateReimbursement(example.input);
+        expect(result.days.map((d) => d.payment)).toEqual(example.expectedDaily);
       });
 
-      it(`totals $${example.expectedTotal.A} with Method A`, () => {
-        const result = calculateReimbursement({ ...example.input, crossingMethod: 'A' });
-        expect(result.totalPayment).toBe(example.expectedTotal.A);
-      });
-
-      it(`totals $${example.expectedTotal.B} with Method B`, () => {
-        const result = calculateReimbursement({ ...example.input, crossingMethod: 'B' });
-        expect(result.totalPayment).toBe(example.expectedTotal.B);
+      it(`totals $${example.expectedTotal}`, () => {
+        const result = calculateReimbursement(example.input);
+        expect(result.totalPayment).toBe(example.expectedTotal);
       });
     });
   }
 
-  it('Example 4 crossing day pays $188 (A) vs $170 (B)', () => {
-    const ex4 = WORKED_EXAMPLES[3].input;
-    expect(calculateReimbursement({ ...ex4, crossingMethod: 'A' }).days[5].payment).toBe(188);
-    expect(calculateReimbursement({ ...ex4, crossingMethod: 'B' }).days[5].payment).toBe(170);
+  it('Example 4 pays $188 on the day the OOP is met ($180 + 40% × $20)', () => {
+    expect(calculateReimbursement(WORKED_EXAMPLES[3].input).days[5].payment).toBe(188);
   });
 
   it('Example 7 reports the remaining balances shown in Figure 7', () => {
-    const { days } = calculateReimbursement({ ...WORKED_EXAMPLES[6].input, crossingMethod: 'A' });
+    const { days } = calculateReimbursement(WORKED_EXAMPLES[6].input);
     expect(days.map((d) => d.remainingDeductible).slice(0, 2)).toEqual([200, 0]);
     expect(days.map((d) => d.remainingOop).slice(0, 7)).toEqual([700, 460, 340, 220, 100, 0, 0]);
     expect(days[1].events).toContain('deductible-met');
@@ -37,7 +30,7 @@ describe('calculateReimbursement – worked examples', () => {
   });
 
   it('Example 6 reports Unlimited OOP as null', () => {
-    const { days } = calculateReimbursement({ ...WORKED_EXAMPLES[5].input, crossingMethod: 'A' });
+    const { days } = calculateReimbursement(WORKED_EXAMPLES[5].input);
     expect(days.every((d) => d.remainingOop === null)).toBe(true);
   });
 });
@@ -53,7 +46,6 @@ describe('calculateReimbursement – edge cases', () => {
     patientPct: 40,
     afterOopPct: 100,
     deductibleIncludedInOop: false,
-    crossingMethod: 'A',
     levelsOfCare: [{ name: 'DTX', rate: 300, days: 10 }],
   };
 
@@ -104,7 +96,7 @@ describe('calculateReimbursement – edge cases', () => {
       maxOop: 40,
       levelsOfCare: [{ name: 'RTC', rate: 400, days: 1 }],
     });
-    // 100 to deductible, 300 left: patient share 120 > 40 → A: 180 + 100% × 80 = 260
+    // 100 to deductible, 300 left: patient share 120 > 40 → 180 + 100% × 80 = 260
     expect(days[0].events).toEqual(['deductible-met', 'oop-met']);
     expect(days[0].payment).toBe(260);
   });

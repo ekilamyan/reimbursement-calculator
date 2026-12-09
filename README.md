@@ -1,60 +1,28 @@
-# ReimbursementCalculator
+# Reimbursement Calculator
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.13.
+Estimates how much a substance-abuse or mental-health treatment facility receives from insurance per day and in total. It walks each billed day through the patient's deductible, then co-insurance up to the out-of-pocket maximum (OOP), then post-OOP payment.
 
-## Development server
+**📄 How the logic works / handoff guide: [docs/CALCULATOR_LOGIC.md](docs/CALCULATOR_LOGIC.md)**
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Quick start
 
 ```bash
-ng generate component component-name
+npm install
+npm start                      # http://localhost:4200
+npm test                       # unit tests (Vitest)
+npm run e2e                    # browser tests (Playwright, port 4300)
+E2E_PORT=4310 npm run e2e      # if port 4300 is taken
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Where things are
 
-```bash
-ng generate --help
-```
+| Path | What |
+|---|---|
+| `src/app/calculator/reimbursement-engine.ts` | The calculation engine: one pure function, no framework code. **This is what to port.** |
+| `src/app/calculator/examples.ts` | The 7 worked examples with expected daily payments (use them as test cases). |
+| `src/app/calculator/reimbursement-engine.spec.ts` | Engine unit tests, including edge cases. |
+| `src/app/calculator/reimbursement-calculator.*` | The Angular + PrimeNG form and results table. |
+| `src/app/calculator/preset.ts` | Preset values (a stand-in for real VOB data) and the Level of Care list. |
+| `e2e/` | Playwright tests that fill the form and check the results. |
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
-"# reimbursement-calculator" 
+Stack: Angular 21 (standalone, signals, zoneless) and PrimeNG 21.

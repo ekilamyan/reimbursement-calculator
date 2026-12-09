@@ -1,8 +1,6 @@
 import { Locator, Page, expect } from '@playwright/test';
 import { CalculatorInput } from '../src/app/calculator/reimbursement-engine';
 
-type FormInput = Omit<CalculatorInput, 'crossingMethod'> & { crossingMethod?: 'A' | 'B' };
-
 /** Page object for the Reimbursement Calculator. */
 export class CalculatorPage {
   constructor(readonly page: Page) {}
@@ -35,7 +33,7 @@ export class CalculatorPage {
     await this.page.locator(`[data-testid="${testId}"] button`).click();
   }
 
-  async fill(form: FormInput): Promise<void> {
+  async fill(form: CalculatorInput): Promise<void> {
     await this.clickButton('clear');
     await this.setNumber('deductible', form.deductible);
     await this.setNumber('deductibleMet', form.deductibleMet);
@@ -52,11 +50,6 @@ export class CalculatorPage {
     await this.setNumber('patientPct', form.patientPct);
     await this.setNumber('afterOopPct', form.afterOopPct);
     await this.choose('deductibleIncludedInOop', form.deductibleIncludedInOop ? 'Yes' : 'No');
-
-    if (form.crossingMethod) {
-      const label = form.crossingMethod === 'A' ? 'Method A (original)' : 'Method B (proportional)';
-      await this.page.locator('[data-testid="crossingMethod"]').getByText(label).click();
-    }
 
     for (const [i, loc] of form.levelsOfCare.entries()) {
       if (i > 0) await this.clickButton('add-loc');
