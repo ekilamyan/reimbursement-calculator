@@ -22,15 +22,47 @@ body {
 }
 
 .method-tooltip.p-tooltip {
-  max-width: 28rem;
+  max-width: 30rem;
+
+  .tip {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
 
   .tip p {
     margin: 0 0 0.5rem;
-    line-height: 1.4;
-    font-size: 0.85rem;
   }
 
   .tip p:last-child {
     margin-bottom: 0;
+  }
+
+  .tip-example {
+    opacity: 0.85;
+    font-style: italic;
+  }
+
+  .tip-method {
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    padding-top: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .tip ol {
+    margin: 0 0 0.35rem;
+    padding-left: 1.25rem;
+  }
+
+  .tip li {
+    margin-bottom: 0.15rem;
+  }
+
+  .tip-total {
+    font-weight: 600;
+  }
+
+  .tip-note {
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    padding-top: 0.5rem;
   }
 }

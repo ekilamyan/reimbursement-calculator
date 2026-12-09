@@ -185,12 +185,24 @@
         <ng-template #methodTip>
           <div class="tip">
             <p>
-              Controls how the facility is paid on the one day the patient's OOP gets met part-way
-              through. Every other day is the same under both methods.
+              This only changes <strong>one day</strong>: the day the patient's OOP runs out partway
+              through. Every other day is paid the same.
             </p>
-            <p><strong>Method A (original):</strong> {{ methodHelp.A }}</p>
-            <p><strong>Method B (proportional):</strong> {{ methodHelp.B }}</p>
-            <p>Both give the same result when "Payment After OOP is Met" is 100%.</p>
+            <p class="tip-example">
+              Example: $300 day · 60% insurance / 40% patient · $100 OOP left · 40% after OOP
+            </p>
+            @for (m of [methodHelp.A, methodHelp.B]; track m.title) {
+              <div class="tip-method">
+                <p><strong>{{ m.title }}</strong>: {{ m.idea }}</p>
+                <ol>
+                  @for (step of m.steps; track $index) {
+                    <li>{{ step }}</li>
+                  }
+                </ol>
+                <p class="tip-total">Facility gets {{ m.total }}</p>
+              </div>
+            }
+            <p class="tip-note">If "Payment After OOP" is 100%, both methods give the same answer.</p>
           </div>
         </ng-template>
       </div>

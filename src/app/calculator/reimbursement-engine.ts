@@ -68,17 +68,38 @@ export interface CalculatorResult {
   totalPatientResponsibility: number;
 }
 
-export const CROSSING_METHOD_HELP: Record<CrossingMethod, string> = {
-  A:
-    'Method A (original): on the day the OOP is met the facility gets its co-insurance % of the ' +
-    'whole rate, plus "Payment After OOP" % of the patient-share overshoot. ' +
-    'Example: $300 rate, 60/40 split, $100 OOP left, 40% after OOP → patient share $120 ' +
-    '(overshoot $20) → $180 + 40% × $20 = $188.',
-  B:
-    'Method B (proportional): only the part of the rate needed to finish the OOP is split by ' +
-    'co-insurance; the rest of that day is paid at "Payment After OOP" %. ' +
-    'Example: $300 rate, 60/40 split, $100 OOP left, 40% after OOP → $250 of the rate finishes ' +
-    'the OOP (40% × $250 = $100) → 60% × $250 + 40% × $50 = $150 + $20 = $170.',
+export interface CrossingMethodHelp {
+  title: string;
+  idea: string;
+  steps: string[];
+  total: string;
+}
+
+/**
+ * Plain-language help for the crossing-day methods, all using one example:
+ * $300 day, 60/40 split (insurance/patient), $100 of OOP left, 40% paid after OOP.
+ */
+export const CROSSING_METHOD_HELP: Record<CrossingMethod, CrossingMethodHelp> = {
+  A: {
+    title: 'Method A (original)',
+    idea: 'Treat the day as one bill, then fix the patient’s share.',
+    steps: [
+      'Split the whole $300 as usual: insurance $180, patient $120.',
+      'The patient only has $100 left to pay, so $20 of their share is dropped.',
+      'Insurance pays the after-OOP rate on that $20: 40% × $20 = $8.',
+    ],
+    total: '$180 + $8 = $188',
+  },
+  B: {
+    title: 'Method B (proportional)',
+    idea: 'Cut the day into two bills: before and after the OOP is met.',
+    steps: [
+      'Find the part of the day that uses up the patient’s last $100: $250 (40% of $250 = $100).',
+      'Split that $250 as usual: insurance pays 60% = $150.',
+      'The other $50 comes after the OOP is met: 40% × $50 = $20.',
+    ],
+    total: '$150 + $20 = $170',
+  },
 };
 
 const toCents = (dollars: number): number => Math.round((Number(dollars) || 0) * 100);
