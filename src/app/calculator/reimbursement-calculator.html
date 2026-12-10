@@ -14,6 +14,19 @@
     </div>
   </header>
 
+  <p-message
+    severity="warn"
+    icon="pi pi-exclamation-triangle"
+    styleClass="form-msg"
+    role="note"
+    data-testid="estimate-warning"
+  >
+    <span>
+      <strong>All results are estimates.</strong> How claims are paid varies from insurance
+      company to insurance company and plan to plan, so actual reimbursement may differ.
+    </span>
+  </p-message>
+
   <form [formGroup]="form" (ngSubmit)="calculate()" novalidate>
     <div class="grid">
       <!-- Row 1 -->

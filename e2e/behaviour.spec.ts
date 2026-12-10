@@ -81,6 +81,13 @@ test.describe('Calculator behaviour', () => {
     await expect(tooltip).not.toContainText('Method B');
   });
 
+  test('shows the estimates warning at the top', async ({ page }) => {
+    const warning = page.locator('[data-testid="estimate-warning"]');
+    await expect(warning).toBeVisible();
+    await expect(warning).toContainText('All results are estimates.');
+    await expect(warning).toContainText('varies from insurance company to insurance company');
+  });
+
   test('there is no method toggle', async ({ page }) => {
     await expect(page.getByText('Method B')).toHaveCount(0);
     await expect(page.locator('[data-testid="crossingMethod"]')).toHaveCount(0);
